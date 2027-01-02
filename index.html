@@ -91,6 +91,13 @@ body {
     animation: slideUpFade 0.2s ease-out;
 }
 
+/* Focus ring for custom Bengali date picker box */
+.relative:has(#inputDatePicker:focus) #dateDisplayBox,
+.relative:has(#inputDatePicker:hover) #dateDisplayBox {
+    border-color: #14b8a6;
+    box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.25);
+}
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -494,11 +501,17 @@ body {
                         </div>
                         <div>
                             <label for="inputDatePicker" class="block text-xs font-semibold text-slate-600 mb-1.5">তারিখ ও বার (ক্যালেন্ডার) <span class="text-red-500">*</span></label>
-                            <input type="date" id="inputDatePicker" oninput="syncDateFromCalendar()" onchange="syncDateFromCalendar()" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 cursor-pointer">
+                            <div class="relative">
+                                <div id="dateDisplayBox" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2 min-h-[42px] transition">
+                                    <span id="dateDisplayText" class="text-slate-500 truncate">তারিখ নির্বাচন করুন</span>
+                                    <i class="fa-regular fa-calendar-days text-teal-600 text-base shrink-0"></i>
+                                </div>
+                                <input type="date" id="inputDatePicker" onclick="openCalendarPicker()" oninput="syncDateFromCalendar()" onchange="syncDateFromCalendar()" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="তারিখ নির্বাচন করুন">
+                            </div>
                             <input type="hidden" id="inputDate" value="">
                             <p id="datePreviewText" class="text-[11px] font-semibold text-teal-700 mt-1 flex items-center gap-1">
                                 <i class="fa-regular fa-calendar-check"></i>
-                                <span>তারিখ নির্বাচন করুন</span>
+                                <span>বক্সে ক্লিক করে তারিখ বাছাই করুন</span>
                             </p>
                         </div>
                     </div>
@@ -750,7 +763,7 @@ function normalizeClassesData(arr) {
         .map((item, idx) => ({
             id: Number(item.id) > 0 ? Number(item.id) : idx + 1,
             day: String(item.day ?? '').trim(),
-            date: String(item.date ?? '').trim(),
+            date: ensureBnWeekday(String(item.date ?? '').trim()),
             session: String(item.session ?? '').trim(),
             time: String(item.time ?? '').trim(),
             topic: String(item.topic ?? '').trim(),
@@ -1284,6 +1297,7 @@ function renderAnalytics() {
 
 // Bengali weekdays matching routine dataset format
 const BN_WEEKDAYS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+const BN_WEEKDAYS_FULL = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 
 // Convert Bengali digits to English digits
 function toEn(str) {
@@ -1301,7 +1315,7 @@ function getTodayIsoLocal() {
 }
 
 // Format ISO YYYY-MM-DD -> Bengali "DD/MM/YY (বার)"
-function formatBnDateWithDay(isoDate) {
+function formatBnDateWithDay(isoDate, useFullDay = false) {
     if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
@@ -1309,13 +1323,28 @@ function formatBnDateWithDay(isoDate) {
     const dd = toBn(String(d).padStart(2, '0'));
     const mm = toBn(String(m).padStart(2, '0'));
     const yy = toBn(String(y).slice(-2));
-    const dayName = BN_WEEKDAYS[dt.getDay()];
+    const dayName = (useFullDay ? BN_WEEKDAYS_FULL : BN_WEEKDAYS)[dt.getDay()];
     return `${dd}/${mm}/${yy} (${dayName})`;
+}
+
+// Ensure any saved date string includes a Bengali weekday in parentheses
+function ensureBnWeekday(dateStr) {
+    const raw = String(dateStr || '').trim();
+    if (!raw) return '';
+    if (/\([^)]+\)/.test(raw)) return raw;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        return formatBnDateWithDay(raw) || raw;
+    }
+    const iso = parseBnDateToIso(raw);
+    return iso ? (formatBnDateWithDay(iso) || raw) : raw;
 }
 
 // Parse Bengali "DD/MM/YY (বার)" -> ISO YYYY-MM-DD for calendar picker
 function parseBnDateToIso(bnDateStr) {
     const normalized = toEn(bnDateStr || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(normalized.trim())) {
+        return normalized.trim();
+    }
     const match = normalized.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
     if (!match) return '';
     const dd = match[1].padStart(2, '0');
@@ -1324,23 +1353,53 @@ function parseBnDateToIso(bnDateStr) {
     return `${yyyy}-${mm}-${dd}`;
 }
 
-// Sync calendar picker value -> hidden Bengali date field & live preview
+// Open native calendar popup when clicking anywhere on the Bengali date box
+function openCalendarPicker() {
+    const picker = document.getElementById('inputDatePicker');
+    if (!picker) return;
+    try {
+        if (typeof picker.showPicker === 'function') {
+            picker.showPicker();
+            return;
+        }
+    } catch (err) {
+        // Fallback to normal browser input interaction
+    }
+    picker.focus();
+}
+
+// Sync calendar picker value -> visible Bengali date & weekday box + hidden field
 function syncDateFromCalendar() {
     const picker = document.getElementById('inputDatePicker');
     const hidden = document.getElementById('inputDate');
+    const display = document.getElementById('dateDisplayText');
     const preview = document.getElementById('datePreviewText');
-    if (!picker || !hidden || !preview) return;
+    if (!picker || !hidden) return;
 
-    const formatted = formatBnDateWithDay(picker.value);
-    hidden.value = formatted;
-    if (formatted) {
-        preview.innerHTML = `<i class="fa-regular fa-calendar-check"></i><span>${escapeHtml(formatted)}</span>`;
-        preview.classList.remove('text-slate-400');
-        preview.classList.add('text-teal-700');
-    } else {
-        preview.innerHTML = '<i class="fa-regular fa-calendar"></i><span>তারিখ নির্বাচন করুন</span>';
-        preview.classList.remove('text-teal-700');
-        preview.classList.add('text-slate-400');
+    const shortFormatted = formatBnDateWithDay(picker.value, false);
+    const fullFormatted = formatBnDateWithDay(picker.value, true);
+    hidden.value = shortFormatted;
+
+    if (display) {
+        if (shortFormatted) {
+            display.textContent = shortFormatted;
+            display.className = 'text-slate-900 font-semibold truncate';
+        } else {
+            display.textContent = 'তারিখ নির্বাচন করুন';
+            display.className = 'text-slate-500 truncate';
+        }
+    }
+
+    if (preview) {
+        if (fullFormatted) {
+            preview.innerHTML = `<i class="fa-regular fa-calendar-check"></i><span>${escapeHtml(fullFormatted)}</span>`;
+            preview.classList.remove('text-slate-400');
+            preview.classList.add('text-teal-700');
+        } else {
+            preview.innerHTML = '<i class="fa-regular fa-calendar"></i><span>বক্সে ক্লিক করে তারিখ বাছাই করুন</span>';
+            preview.classList.remove('text-teal-700');
+            preview.classList.add('text-slate-400');
+        }
     }
 }
 
@@ -1376,8 +1435,13 @@ function startEditSession(id) {
     if (iso) {
         syncDateFromCalendar();
     } else {
-        document.getElementById('inputDate').value = item.date;
-        document.getElementById('datePreviewText').innerHTML = `<i class="fa-regular fa-calendar-check"></i><span>${escapeHtml(item.date)}</span>`;
+        document.getElementById('inputDate').value = ensureBnWeekday(item.date);
+        const disp = document.getElementById('dateDisplayText');
+        if (disp) {
+            disp.textContent = ensureBnWeekday(item.date);
+            disp.className = 'text-slate-900 font-semibold truncate';
+        }
+        document.getElementById('datePreviewText').innerHTML = `<i class="fa-regular fa-calendar-check"></i><span>${escapeHtml(ensureBnWeekday(item.date))}</span>`;
     }
     document.getElementById('inputSession').value = SESSION_TIMES[item.session] ? item.session : '১ম';
     document.getElementById('inputTime').value = item.time;
