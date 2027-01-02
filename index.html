@@ -243,12 +243,11 @@ body {
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-teal-50/80 border-b border-teal-100 text-teal-900 text-xs sm:text-sm uppercase tracking-wider">
-                                <th class="py-3.5 px-4 font-semibold w-16 text-center">নং</th>
+                                <th class="py-3.5 px-4 font-semibold whitespace-nowrap">১ম শিক্ষক (Primary)</th>
+                                <th class="py-3.5 px-4 font-semibold whitespace-nowrap">২য় শিক্ষক (Co-Teacher)</th>
                                 <th class="py-3.5 px-4 font-semibold whitespace-nowrap">দিবস ও তারিখ</th>
                                 <th class="py-3.5 px-4 font-semibold whitespace-nowrap">সময় (অধিবেশন)</th>
                                 <th class="py-3.5 px-4 font-semibold min-w-[240px]">বিষয় / সেশন শিরোনাম</th>
-                                <th class="py-3.5 px-4 font-semibold whitespace-nowrap">১ম শিক্ষক (Primary)</th>
-                                <th class="py-3.5 px-4 font-semibold whitespace-nowrap">২য় শিক্ষক (Co-Teacher)</th>
                                 <th class="py-3.5 px-4 font-semibold text-center whitespace-nowrap no-print">অ্যাকশন</th>
                             </tr>
                         </thead>
@@ -332,7 +331,7 @@ body {
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 text-xs uppercase">
-                                    <th class="py-3 px-4 font-semibold text-center w-16">নং</th>
+                                    <th class="py-3 px-4 font-semibold whitespace-nowrap">শিক্ষকের নাম</th>
                                     <th class="py-3 px-4 font-semibold">দিবস ও তারিখ</th>
                                     <th class="py-3 px-4 font-semibold">সময়</th>
                                     <th class="py-3 px-4 font-semibold">বিষয় / টপিক</th>
@@ -480,10 +479,14 @@ body {
                 <form id="sessionForm" onsubmit="handleSessionSubmit(event)" class="space-y-4">
                     <input type="hidden" id="editingId" value="">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label for="inputId" class="block text-xs font-semibold text-slate-600 mb-1.5">নং (ID) <span class="text-red-500">*</span></label>
-                            <input type="number" id="inputId" min="1" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                            <label for="inputPrimary" class="block text-xs font-semibold text-slate-600 mb-1.5">১ম শিক্ষক (Primary) <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputPrimary" list="teacherSuggestions" required placeholder="শিক্ষকের নাম নির্বাচন বা লিখুন" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="inputSecondary" class="block text-xs font-semibold text-slate-600 mb-1.5">২য় শিক্ষক (Co-Teacher) <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputSecondary" list="teacherSuggestions" required placeholder="সহযোগী শিক্ষকের নাম লিখুন" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
                         </div>
                         <div>
                             <label for="inputDay" class="block text-xs font-semibold text-slate-600 mb-1.5">দিবস <span class="text-red-500">*</span></label>
@@ -493,6 +496,9 @@ body {
                             <label for="inputDate" class="block text-xs font-semibold text-slate-600 mb-1.5">তারিখ ও বার <span class="text-red-500">*</span></label>
                             <input type="text" id="inputDate" required placeholder="যেমন: ২০/০১/২৭ (বুধ)" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
                         <div>
                             <label for="inputSession" class="block text-xs font-semibold text-slate-600 mb-1.5">অধিবেশন <span class="text-red-500">*</span></label>
                             <select id="inputSession" onchange="autoFillSessionTime()" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
@@ -506,20 +512,9 @@ body {
                             <label for="inputTime" class="block text-xs font-semibold text-slate-600 mb-1.5">সময় <span class="text-red-500">*</span></label>
                             <input type="text" id="inputTime" required value="৯:৩০-১০:৪৫" placeholder="৯:৩০-১০:৪৫" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
                         </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
                         <div class="lg:col-span-2">
                             <label for="inputTopic" class="block text-xs font-semibold text-slate-600 mb-1.5">বিষয় / সেশন শিরোনাম <span class="text-red-500">*</span></label>
                             <input type="text" id="inputTopic" required placeholder="যেমন: ডিজিটাল কনটেন্ট ও AI ব্যবহার" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
-                        </div>
-                        <div>
-                            <label for="inputPrimary" class="block text-xs font-semibold text-slate-600 mb-1.5">১ম শিক্ষক (Primary) <span class="text-red-500">*</span></label>
-                            <input type="text" id="inputPrimary" list="teacherSuggestions" required placeholder="নির্বাচন বা নতুন নাম লিখুন" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
-                        </div>
-                        <div>
-                            <label for="inputSecondary" class="block text-xs font-semibold text-slate-600 mb-1.5">২য় শিক্ষক (Co-Teacher) <span class="text-red-500">*</span></label>
-                            <input type="text" id="inputSecondary" list="teacherSuggestions" required placeholder="নির্বাচন বা নতুন নাম লিখুন" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
                         </div>
                     </div>
 
@@ -578,12 +573,11 @@ body {
                     <table class="w-full text-left border-collapse">
                         <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-700 text-xs uppercase z-10">
                             <tr>
-                                <th class="py-3 px-4 font-semibold text-center w-16">নং</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">১ম শিক্ষক</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">২য় শিক্ষক</th>
                                 <th class="py-3 px-4 font-semibold whitespace-nowrap">দিবস ও তারিখ</th>
                                 <th class="py-3 px-4 font-semibold whitespace-nowrap">সময়</th>
                                 <th class="py-3 px-4 font-semibold min-w-[220px]">বিষয় / টপিক</th>
-                                <th class="py-3 px-4 font-semibold whitespace-nowrap">১ম শিক্ষক</th>
-                                <th class="py-3 px-4 font-semibold whitespace-nowrap">২য় শিক্ষক</th>
                                 <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">অ্যাকশন</th>
                             </tr>
                         </thead>
@@ -870,7 +864,6 @@ function refreshAllViews() {
     initFilters(true);
     applyFilters();
     renderManageTable();
-    suggestNextIdIfNotEditing();
 
     const activeTeacherTab = !document.getElementById('tabContent-teacher').classList.contains('hidden');
     const activeAnalyticsTab = !document.getElementById('tabContent-analytics').classList.contains('hidden');
@@ -1013,17 +1006,6 @@ function renderTable() {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-teal-50/40 transition';
         tr.innerHTML = `
-            <td class="py-3.5 px-4 text-center font-bold text-teal-800">${toBn(c.id)}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-                <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
-                <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-cyan-50 text-cyan-800 border border-cyan-100">
-                    <i class="fa-regular fa-clock"></i> ${escapeHtml(c.session)}: ${escapeHtml(c.time)}
-                </span>
-            </td>
-            <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(c.topic)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">
                 <button type="button" data-action="teacher" data-teacher="${escapeHtml(c.primary)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 hover:bg-teal-200 transition cursor-pointer">
                     <i class="fa-solid fa-user text-[10px]"></i> ${escapeHtml(c.primary)}
@@ -1034,6 +1016,16 @@ function renderTable() {
                     <i class="fa-solid fa-user-plus text-[10px]"></i> ${escapeHtml(c.secondary)}
                 </button>
             </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
+                <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-cyan-50 text-cyan-800 border border-cyan-100">
+                    <i class="fa-regular fa-clock"></i> ${escapeHtml(c.session)}: ${escapeHtml(c.time)}
+                </span>
+            </td>
+            <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(c.topic)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap text-center no-print">
                 <div class="inline-flex items-center gap-1.5">
                     <button type="button" data-action="edit" data-id="${c.id}" class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition cursor-pointer" title="সম্পাদনা করুন">
@@ -1058,7 +1050,7 @@ function renderManageTable() {
     if (classesData.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7" class="py-10 text-center text-slate-500">
+                <td colspan="6" class="py-10 text-center text-slate-500">
                     কোনো ডেটা নেই। উপরের ফর্ম থেকে নতুন সেশন যোগ করুন।
                 </td>
             </tr>
@@ -1070,15 +1062,14 @@ function renderManageTable() {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-teal-50/40 transition';
         tr.innerHTML = `
-            <td class="py-3 px-4 text-center font-bold text-teal-800">${toBn(c.id)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-semibold text-teal-800">${escapeHtml(c.primary)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-600">${escapeHtml(c.secondary)}</td>
             <td class="py-3 px-4 whitespace-nowrap">
                 <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
                 <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
             </td>
             <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-700">${escapeHtml(c.session)}: ${escapeHtml(c.time)}</td>
             <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(c.topic)}</td>
-            <td class="py-3 px-4 whitespace-nowrap text-xs font-semibold text-teal-800">${escapeHtml(c.primary)}</td>
-            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-600">${escapeHtml(c.secondary)}</td>
             <td class="py-3 px-4 whitespace-nowrap text-center">
                 <div class="inline-flex items-center gap-1.5">
                     <button type="button" data-action="edit" data-id="${c.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
@@ -1180,7 +1171,7 @@ function renderTeacherDashboard() {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
-            <td class="py-3 px-4 text-center font-bold text-teal-800">${toBn(c.id)}</td>
+            <td class="py-3 px-4 whitespace-nowrap font-semibold text-teal-800">${escapeHtml(teacher)}</td>
             <td class="py-3 px-4 whitespace-nowrap">
                 <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
                 <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
@@ -1291,14 +1282,6 @@ function getNextId() {
     return Math.max(...classesData.map(c => Number(c.id) || 0)) + 1;
 }
 
-function suggestNextIdIfNotEditing() {
-    const editingId = document.getElementById('editingId');
-    const inputId = document.getElementById('inputId');
-    if (editingId && inputId && !editingId.value) {
-        inputId.value = getNextId();
-    }
-}
-
 function autoFillSessionTime() {
     const session = document.getElementById('inputSession').value;
     if (SESSION_TIMES[session]) {
@@ -1310,7 +1293,7 @@ function openNewEntryForm() {
     resetSessionForm();
     switchTab('manage');
     document.getElementById('sessionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    document.getElementById('inputDay').focus();
+    document.getElementById('inputPrimary').focus();
 }
 
 function startEditSession(id) {
@@ -1318,16 +1301,15 @@ function startEditSession(id) {
     if (!item) return;
 
     document.getElementById('editingId').value = String(item.id);
-    document.getElementById('inputId').value = item.id;
+    document.getElementById('inputPrimary').value = item.primary;
+    document.getElementById('inputSecondary').value = item.secondary;
     document.getElementById('inputDay').value = item.day;
     document.getElementById('inputDate').value = item.date;
     document.getElementById('inputSession').value = SESSION_TIMES[item.session] ? item.session : '১ম';
     document.getElementById('inputTime').value = item.time;
     document.getElementById('inputTopic').value = item.topic;
-    document.getElementById('inputPrimary').value = item.primary;
-    document.getElementById('inputSecondary').value = item.secondary;
 
-    document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i><span>সেশন #${toBn(item.id)} সম্পাদনা করুন</span>`;
+    document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i><span>${escapeHtml(item.primary)} — তথ্য সম্পাদনা করুন</span>`;
     document.getElementById('formSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>আপডেট সেভ করুন</span>';
     document.getElementById('editModeBadge').classList.remove('hidden');
 
@@ -1339,7 +1321,6 @@ function resetSessionForm() {
     const form = document.getElementById('sessionForm');
     if (form) form.reset();
     document.getElementById('editingId').value = '';
-    document.getElementById('inputId').value = getNextId();
     document.getElementById('inputSession').value = '১ম';
     document.getElementById('inputTime').value = SESSION_TIMES['১ম'];
 
@@ -1352,48 +1333,35 @@ function handleSessionSubmit(event) {
     event.preventDefault();
 
     const editingIdVal = document.getElementById('editingId').value;
-    const newId = Number(document.getElementById('inputId').value);
+    const primary = document.getElementById('inputPrimary').value.trim();
+    const secondary = document.getElementById('inputSecondary').value.trim();
     const day = document.getElementById('inputDay').value.trim();
     const date = document.getElementById('inputDate').value.trim();
     const session = document.getElementById('inputSession').value.trim();
     const time = document.getElementById('inputTime').value.trim();
     const topic = document.getElementById('inputTopic').value.trim();
-    const primary = document.getElementById('inputPrimary').value.trim();
-    const secondary = document.getElementById('inputSecondary').value.trim();
 
-    if (!newId || newId < 1 || !day || !date || !session || !time || !topic || !primary || !secondary) {
+    if (!primary || !secondary || !day || !date || !session || !time || !topic) {
         showToast('অনুগ্রহ করে সকল আবশ্যক ঘর সঠিকভাবে পূরণ করুন।', 'error');
         return;
     }
 
-    const entry = { id: newId, day, date, session, time, topic, primary, secondary };
-
     if (editingIdVal) {
         const origId = Number(editingIdVal);
-        const dup = classesData.find(c => c.id === newId && c.id !== origId);
-        if (dup) {
-            showToast(`নং ${toBn(newId)} ইতিমধ্যে ব্যবহৃত হয়েছে। অন্য একটি নম্বর দিন।`, 'error');
-            return;
-        }
         const idx = classesData.findIndex(c => c.id === origId);
         if (idx === -1) return;
-        classesData[idx] = entry;
-        classesData.sort((a, b) => a.id - b.id);
+        classesData[idx] = { id: origId, day, date, session, time, topic, primary, secondary };
         persistLocalData();
         resetSessionForm();
         refreshAllViews();
-        showToast(`সেশন #${toBn(newId)} সফলভাবে আপডেট করা হয়েছে!`, 'success');
+        showToast(`${primary} — তথ্য সফলভাবে আপডেট করা হয়েছে!`, 'success');
     } else {
-        if (classesData.some(c => c.id === newId)) {
-            showToast(`নং ${toBn(newId)} ইতিমধ্যে তালিকাভুক্ত আছে। অন্য একটি নম্বর দিন।`, 'error');
-            return;
-        }
-        classesData.push(entry);
-        classesData.sort((a, b) => a.id - b.id);
+        const newId = getNextId();
+        classesData.push({ id: newId, day, date, session, time, topic, primary, secondary });
         persistLocalData();
         resetSessionForm();
         refreshAllViews();
-        showToast(`নতুন সেশন #${toBn(newId)} সফলভাবে যোগ করা হয়েছে!`, 'success');
+        showToast(`${primary} — নতুন সেশন সফলভাবে যোগ করা হয়েছে!`, 'success');
     }
 }
 
@@ -1402,8 +1370,8 @@ function requestDeleteSession(id) {
     const item = classesData.find(c => c.id === id);
     if (!item) return;
 
-    document.getElementById('deleteModalTitle').textContent = `সেশন #${toBn(item.id)} মুছে ফেলবেন?`;
-    document.getElementById('deleteModalMessage').textContent = `"${item.topic}" (${item.day}, ${item.date}) — এই তথ্যটি তালিকা থেকে মুছে ফেলা হবে।`;
+    document.getElementById('deleteModalTitle').textContent = `${item.primary} — তথ্যটি মুছে ফেলবেন?`;
+    document.getElementById('deleteModalMessage').textContent = `"${item.topic}" (${item.day}, ${item.date}, সহযোগী: ${item.secondary}) — এই তথ্যটি তালিকা থেকে মুছে ফেলা হবে।`;
     pendingModalAction = () => deleteSessionConfirmed(id);
     document.getElementById('deleteModal').classList.remove('hidden');
 }
@@ -1412,6 +1380,7 @@ function deleteSessionConfirmed(id) {
     const idx = classesData.findIndex(c => c.id === id);
     if (idx === -1) return;
 
+    const deletedTeacher = classesData[idx].primary;
     lastDeletedBackup = { item: { ...classesData[idx] }, index: idx };
     classesData.splice(idx, 1);
 
@@ -1421,7 +1390,7 @@ function deleteSessionConfirmed(id) {
 
     persistLocalData();
     refreshAllViews();
-    showToast(`সেশন #${toBn(id)} মুছে ফেলা হয়েছে।`, 'delete', undoLastDelete);
+    showToast(`${deletedTeacher} — সেশনটি মুছে ফেলা হয়েছে।`, 'delete', undoLastDelete);
 }
 
 function undoLastDelete() {
@@ -1432,7 +1401,7 @@ function undoLastDelete() {
         classesData.sort((a, b) => a.id - b.id);
         persistLocalData();
         refreshAllViews();
-        showToast(`সেশন #${toBn(item.id)} পুনরায় ফিরিয়ে আনা হয়েছে!`, 'success');
+        showToast(`${item.primary} — তথ্যটি পুনরায় ফিরিয়ে আনা হয়েছে!`, 'success');
     }
     lastDeletedBackup = null;
 }
@@ -1666,22 +1635,20 @@ function switchTab(tabName) {
         renderAnalytics();
     } else if (tabName === 'manage') {
         renderManageTable();
-        suggestNextIdIfNotEditing();
     }
 }
 
 // Export Filtered Results to CSV (with UTF-8 BOM for Bengali support in Excel)
 function exportToCSV() {
-    const headers = ['নং', 'দিবস', 'তারিখ', 'অধিবেশন', 'সময়', 'বিষয়/টপিক', '১ম শিক্ষক', '২য় শিক্ষক'];
+    const headers = ['১ম শিক্ষক', '২য় শিক্ষক', 'দিবস', 'তারিখ', 'অধিবেশন', 'সময়', 'বিষয়/টপিক'];
     const rows = filteredData.map(c => [
-        c.id,
+        `"${c.primary.replace(/"/g, '""')}"`,
+        `"${c.secondary.replace(/"/g, '""')}"`,
         `"${c.day.replace(/"/g, '""')}"`,
         `"${c.date.replace(/"/g, '""')}"`,
         `"${c.session.replace(/"/g, '""')}"`,
         `"${c.time.replace(/"/g, '""')}"`,
-        `"${c.topic.replace(/"/g, '""')}"`,
-        `"${c.primary.replace(/"/g, '""')}"`,
-        `"${c.secondary.replace(/"/g, '""')}"`
+        `"${c.topic.replace(/"/g, '""')}"`
     ]);
 
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
