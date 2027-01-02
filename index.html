@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> প্রশিক্ষণ সময়সূচি ও ড্যাশবোর্ড</title>
+    <title>শিক্ষক প্রশিক্ষণ সময়সূচি ও ড্যাশবোর্ড</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Hind Siliguri for clean Bengali Typography -->
@@ -74,6 +74,23 @@ body {
         page-break-inside: avoid;
     }
 }
+
+/* Smooth Toast Animation */
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.toast-animate {
+    animation: slideUpFade 0.2s ease-out;
+}
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -87,13 +104,17 @@ body {
                         <i class="fa-solid fa-graduation-cap text-2xl sm:text-3xl text-teal-100"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-bold tracking-wide"> প্রশিক্ষণ সময়সূচি ও ড্যাশবোর্ড</h1>
-                        <p class="text-xs sm:text-sm text-teal-100 mt-0.5">
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-wide">শিক্ষক প্রশিক্ষণ সময়সূচি ও ড্যাশবোর্ড</h1>
+                        <p class="text-xs sm:text-sm text-teal-100 mt-0.5" id="headerSubtitle">
                             <i class="fa-regular fa-calendar-days mr-1"></i> ৩০ ডিসেম্বর, ২০২৬ – ১৯ জানুয়ারি, ২০২৭ (মোট ৬০টি সেশন)
                         </p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openNewEntryForm()" class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 text-sm font-bold px-4 py-2 rounded-lg shadow transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>নতুন তথ্য যোগ</span>
+                    </button>
                     <button onclick="exportToCSV()" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white text-sm font-medium px-4 py-2 rounded-lg border border-white/20 transition cursor-pointer">
                         <i class="fa-solid fa-file-csv"></i>
                         <span>CSV এক্সপোর্ট</span>
@@ -109,8 +130,8 @@ body {
 
     <!-- Print Header -->
     <div class="print-only text-center py-4 border-b-2 border-teal-700 mb-4">
-        <h1 class="text-2xl font-bold text-slate-900"> প্রশিক্ষণ সময়সূচি ও সামারি রিপোর্ট</h1>
-        <p class="text-sm text-slate-600">৩০ ডিসেম্বর, ২০২৬ – ১৯ জানুয়ারি, ২০২৭ | মোট সেশন: ৬০টি</p>
+        <h1 class="text-2xl font-bold text-slate-900">শিক্ষক প্রশিক্ষণ সময়সূচি ও সামারি রিপোর্ট</h1>
+        <p class="text-sm text-slate-600" id="printHeaderMeta">৩০ ডিসেম্বর, ২০২৬ – ১৯ জানুয়ারি, ২০২৭ | মোট সেশন: ৬০টি</p>
         <p id="printSubtitle" class="text-sm font-semibold text-teal-800 mt-1"></p>
     </div>
 
@@ -134,7 +155,7 @@ body {
                 </div>
                 <div>
                     <p class="text-xs sm:text-sm text-slate-500 font-medium">প্রশিক্ষণ দিবস</p>
-                    <p class="text-xl sm:text-2xl font-bold text-slate-800">১৫ <span class="text-xs font-normal text-slate-500">(মোট ২২ দিন)</span></p>
+                    <p class="text-xl sm:text-2xl font-bold text-slate-800" id="kpiTotalDays">১৫ <span class="text-xs font-normal text-slate-500">(মোট ২২ দিন)</span></p>
                 </div>
             </div>
             <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-sm card-shadow flex items-center gap-4">
@@ -170,6 +191,10 @@ body {
             <button onclick="switchTab('analytics')" id="tabBtn-analytics" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
                 <i class="fa-solid fa-chart-column"></i>
                 <span>পরিসংখ্যান ও চার্ট</span>
+            </button>
+            <button onclick="switchTab('manage')" id="tabBtn-manage" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>তথ্য যোগ / মুছুন</span>
             </button>
         </div>
 
@@ -224,6 +249,7 @@ body {
                                 <th class="py-3.5 px-4 font-semibold min-w-[240px]">বিষয় / সেশন শিরোনাম</th>
                                 <th class="py-3.5 px-4 font-semibold whitespace-nowrap">১ম শিক্ষক (Primary)</th>
                                 <th class="py-3.5 px-4 font-semibold whitespace-nowrap">২য় শিক্ষক (Co-Teacher)</th>
+                                <th class="py-3.5 px-4 font-semibold text-center whitespace-nowrap no-print">অ্যাকশন</th>
                             </tr>
                         </thead>
                         <tbody id="classesTableBody" class="divide-y divide-slate-100 text-sm">
@@ -365,7 +391,237 @@ body {
             </div>
         </section>
 
+        <!-- TAB 4: Data Input Form & Management -->
+        <section id="tabContent-manage" class="tab-content hidden space-y-6">
+
+            <!-- Storage Notice -->
+            <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-cyan-700 text-lg mt-0.5 shrink-0"></i>
+                    <div class="text-xs sm:text-sm text-cyan-900">
+                        <p class="font-semibold">তথ্য সংরক্ষণ অবস্থা: <span id="storageStatusText" class="text-teal-800">মূল ডিফল্ট ডেটা</span></p>
+                        <p class="text-cyan-800 mt-0.5">আপনার যোগ, সম্পাদনা বা মুছে ফেলা তথ্য তাৎক্ষণিকভাবে এই ব্রাউজারে সেভ থাকে। সবার দেখার জন্য নিচে <strong>JSON ডাউনলোড</strong> বা <strong>GitHub-এ সেভ</strong> ব্যবহার করুন।</p>
+                    </div>
+                </div>
+                <button onclick="toggleGithubSyncPanel()" class="shrink-0 inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+                    <i class="fa-brands fa-github text-sm"></i>
+                    <span>GitHub-এ সেভ (Admin)</span>
+                </button>
+            </div>
+
+            <!-- Optional GitHub Sync Panel -->
+            <div id="githubSyncPanel" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-5 sm:p-6 shadow-md no-print">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                            <i class="fa-brands fa-github"></i>
+                            <span>সরাসরি GitHub-এ তথ্য সেভ করুন (সবার জন্য আপডেট)</span>
+                        </h3>
+                        <p class="text-xs text-slate-300 mt-1">এডমিন নিজের Personal Access Token (শুধু এই ব্রাউজারে সংরক্ষিত থাকবে) দিয়ে সরাসরি <code>data.json</code> আপডেট করতে পারবেন।</p>
+                    </div>
+                    <button onclick="toggleGithubSyncPanel()" class="text-slate-400 hover:text-white cursor-pointer p-1" title="বন্ধ করুন">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">GitHub Username / Owner</label>
+                        <input type="text" id="ghOwner" value="rashedttcr-svg" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Repository Name</label>
+                        <input type="text" id="ghRepo" value="Leadership-training-dashboard" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Branch</label>
+                        <input type="text" id="ghBranch" value="main" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">File Path</label>
+                        <input type="text" id="ghPath" value="data.json" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-slate-300 mb-1">GitHub Personal Access Token (repo / Contents write permission)</label>
+                        <input type="password" id="ghToken" placeholder="ghp_... অথবা github_pat_..." class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="saveToGitHub()" id="ghSaveBtn" class="flex-1 inline-flex items-center justify-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-bold text-sm px-4 py-2 rounded-lg transition cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>GitHub-এ সেভ</span>
+                        </button>
+                        <button onclick="clearGitHubToken()" class="inline-flex items-center justify-center bg-slate-700 hover:bg-red-600 text-white text-sm px-3 py-2 rounded-lg transition cursor-pointer" title="টোকেন মুছুন">
+                            <i class="fa-solid fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+                <p id="ghSyncStatus" class="text-xs mt-3 text-slate-300"></p>
+                <p class="text-[11px] text-amber-300 mt-2"><i class="fa-solid fa-shield-halved mr-1"></i>সতর্কতা: আপনার Token কখনো অন্য কাউকে দেবেন না বা HTML কোডে লিখবেন না। এটি শুধু আপনার ব্রাউজারে সেভ থাকে।</p>
+            </div>
+
+            <!-- Add / Edit Form Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm card-shadow">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <div>
+                        <h2 id="formHeading" class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-plus text-teal-600"></i>
+                            <span>নতুন সেশন / তথ্য যোগ করুন</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">নিচের ফর্মটি পূরণ করে <strong>তথ্য যোগ করুন</strong> বাটনে ক্লিক করুন।</p>
+                    </div>
+                    <span id="editModeBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                        <i class="fa-solid fa-pen mr-1"></i> সম্পাদনা মোড চালু
+                    </span>
+                </div>
+
+                <form id="sessionForm" onsubmit="handleSessionSubmit(event)" class="space-y-4">
+                    <input type="hidden" id="editingId" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div>
+                            <label for="inputId" class="block text-xs font-semibold text-slate-600 mb-1.5">নং (ID) <span class="text-red-500">*</span></label>
+                            <input type="number" id="inputId" min="1" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="inputDay" class="block text-xs font-semibold text-slate-600 mb-1.5">দিবস <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputDay" required placeholder="যেমন: দিবস ২২" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="inputDate" class="block text-xs font-semibold text-slate-600 mb-1.5">তারিখ ও বার <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputDate" required placeholder="যেমন: ২০/০১/২৭ (বুধ)" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="inputSession" class="block text-xs font-semibold text-slate-600 mb-1.5">অধিবেশন <span class="text-red-500">*</span></label>
+                            <select id="inputSession" onchange="autoFillSessionTime()" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                                <option value="১ম">১ম অধিবেশন</option>
+                                <option value="২য়">২য় অধিবেশন</option>
+                                <option value="৩য়">৩য় অধিবেশন</option>
+                                <option value="৪র্থ">৪র্থ অধিবেশন</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inputTime" class="block text-xs font-semibold text-slate-600 mb-1.5">সময় <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputTime" required value="৯:৩০-১০:৪৫" placeholder="৯:৩০-১০:৪৫" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                        <div class="lg:col-span-2">
+                            <label for="inputTopic" class="block text-xs font-semibold text-slate-600 mb-1.5">বিষয় / সেশন শিরোনাম <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputTopic" required placeholder="যেমন: ডিজিটাল কনটেন্ট ও AI ব্যবহার" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="inputPrimary" class="block text-xs font-semibold text-slate-600 mb-1.5">১ম শিক্ষক (Primary) <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputPrimary" list="teacherSuggestions" required placeholder="নির্বাচন বা নতুন নাম লিখুন" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="inputSecondary" class="block text-xs font-semibold text-slate-600 mb-1.5">২য় শিক্ষক (Co-Teacher) <span class="text-red-500">*</span></label>
+                            <input type="text" id="inputSecondary" list="teacherSuggestions" required placeholder="নির্বাচন বা নতুন নাম লিখুন" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                    </div>
+
+                    <datalist id="teacherSuggestions"></datalist>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button type="submit" id="formSubmitBtn" class="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-600 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow transition cursor-pointer">
+                            <i class="fa-solid fa-check"></i>
+                            <span>তথ্য যোগ করুন</span>
+                        </button>
+                        <button type="button" onclick="resetSessionForm()" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-5 py-2.5 rounded-lg transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>ফর্ম ক্লিয়ার</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Bulk Backup / Restore Controls -->
+            <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+                <p class="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-teal-600"></i>
+                    <span>ডেটা ব্যাকআপ ও ব্যবস্থাপনা (মোট <span id="manageCountBadge">৬০</span>টি সেশন)</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportToJSON()" class="inline-flex items-center gap-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>JSON ডাউনলোড</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>JSON ইমপোর্ট</span>
+                        <input type="file" accept=".json,application/json" onchange="importFromJSON(event)" class="hidden">
+                    </label>
+                    <button onclick="loadFromGitHubPages(true)" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <span>সর্বশেষ GitHub ডেটা</span>
+                    </button>
+                    <button onclick="confirmResetDefaultData()" class="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                        <span>মূল ডেটায় ফিরুন</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manage All Entries Table (Edit / Delete) -->
+            <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm card-shadow overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-table text-teal-600"></i>
+                        <span>সকল তথ্য (সম্পাদনা ও ভুল তথ্য মুছুন)</span>
+                    </h3>
+                    <span class="text-xs text-slate-500">ভুল সারি সরাতে লাল ডিলিট আইকনে ক্লিক করুন</span>
+                </div>
+                <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-700 text-xs uppercase z-10">
+                            <tr>
+                                <th class="py-3 px-4 font-semibold text-center w-16">নং</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">দিবস ও তারিখ</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">সময়</th>
+                                <th class="py-3 px-4 font-semibold min-w-[220px]">বিষয় / টপিক</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">১ম শিক্ষক</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">২য় শিক্ষক</th>
+                                <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manageTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
     </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-lg font-bold text-slate-900" id="deleteModalTitle">তথ্যটি মুছে ফেলবেন?</h3>
+                    <p class="text-sm text-slate-600 mt-1" id="deleteModalMessage">আপনি কি নিশ্চিত যে এই সেশনটি মুছে ফেলতে চান?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 mt-6">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">বাতিল</button>
+                <button id="confirmDeleteBtn" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition cursor-pointer">হ্যাঁ, মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 no-print">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-teal-400 text-lg shrink-0"></i>
+        <p id="toastMessage" class="text-sm flex-1"></p>
+        <button id="toastUndoBtn" class="hidden text-xs font-bold text-amber-300 hover:text-amber-200 underline shrink-0 cursor-pointer">ফিরিয়ে আনুন</button>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print mt-8">
@@ -379,8 +635,20 @@ function toBn(num) {
     return String(num).replace(/\d/g, d => bnDigits[d]);
 }
 
-// Complete 60-session routine dataset
-const classesData = [
+// Storage Keys
+const STORAGE_KEY = 'ttd_classes_data_v1';
+const GH_CONFIG_KEY = 'ttd_github_sync_v1';
+
+// Session -> default time mapping
+const SESSION_TIMES = {
+    '১ম': '৯:৩০-১০:৪৫',
+    '২য়': '১১:১৫-১২:৩০',
+    '৩য়': '২:০০-৩:১৫',
+    '৪র্থ': '৩:৪৫-৫:০০'
+};
+
+// Default 60-session routine dataset
+const defaultClassesData = [
     // Day 1
     { id: 1, day: 'দিবস ১', date: '৩০/১২/২৬ (বুধ)', session: '১ম', time: '৯:৩০-১০:৪৫', topic: 'নেতৃত্ব ও ব্যবস্থাপনা', primary: 'P sir', secondary: 'SH' },
     { id: 2, day: 'দিবস ১', date: '৩০/১২/২৬ (বুধ)', session: '২য়', time: '১১:১৫-১২:৩০', topic: 'অফিস ব্যবস্থাপনা', primary: 'SH', secondary: 'P sir' },
@@ -458,37 +726,199 @@ const classesData = [
     { id: 60, day: 'দিবস ২১', date: '১৯/০১/২৭ (মঙ্গল)', session: '৪র্থ', time: '৩:৪৫-৫:০০', topic: 'বার্ষিক কর্মপরিকল্পনা প্রণয়ন', primary: 'AR', secondary: 'RH' }
 ];
 
+let classesData = defaultClassesData.map(item => ({ ...item }));
 let filteredData = [...classesData];
 let teacherChartInstance = null;
+let lastDeletedBackup = null;
+let toastTimer = null;
+let pendingModalAction = null;
 
-// Extract unique teachers and dates
+// Safely escape user-provided text for HTML rendering
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Validate & normalize a dataset array
+function normalizeClassesData(arr) {
+    if (!Array.isArray(arr)) return null;
+    const cleaned = arr
+        .filter(item => item && typeof item === 'object')
+        .map((item, idx) => ({
+            id: Number(item.id) > 0 ? Number(item.id) : idx + 1,
+            day: String(item.day ?? '').trim(),
+            date: String(item.date ?? '').trim(),
+            session: String(item.session ?? '').trim(),
+            time: String(item.time ?? '').trim(),
+            topic: String(item.topic ?? '').trim(),
+            primary: String(item.primary ?? '').trim(),
+            secondary: String(item.secondary ?? '').trim()
+        }))
+        .filter(item => item.day && item.date && item.topic && item.primary && item.secondary);
+    return cleaned.sort((a, b) => a.id - b.id);
+}
+
+// Load saved data from localStorage
+function loadLocalData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = normalizeClassesData(JSON.parse(raw));
+        if (parsed && parsed.length >= 0) {
+            classesData = parsed;
+            updateStorageStatus('ব্রাউজারে সেভকৃত ডেটা');
+            return true;
+        }
+    } catch (err) {
+        console.warn('Could not read localStorage:', err);
+    }
+    return false;
+}
+
+// Save current data to localStorage
+function persistLocalData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(classesData));
+        updateStorageStatus('ব্রাউজারে সেভকৃত ডেটা (সর্বশেষ আপডেট সংরক্ষিত)');
+    } catch (err) {
+        console.warn('Could not save to localStorage:', err);
+        showToast('ব্রাউজারে সেভ করতে সমস্যা হয়েছে। JSON ডাউনলোড করে রাখুন।', 'error');
+    }
+}
+
+function updateStorageStatus(text) {
+    const el = document.getElementById('storageStatusText');
+    if (el) el.textContent = text;
+}
+
+// Silently load data.json if hosted over HTTP/HTTPS (e.g., GitHub Pages)
+async function loadFromGitHubPages(manual = false) {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        if (manual) {
+            showToast('লোকাল ফাইল থেকে GitHub data.json লোড হয় না। ওয়েবসাইট লিংক থেকে চেষ্টা করুন।', 'error');
+        }
+        return false;
+    }
+    try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+            if (manual) {
+                showToast('রিপোজিটরিতে এখনো data.json পাওয়া যায়নি।', 'error');
+            }
+            return false;
+        }
+        const parsed = normalizeClassesData(await res.json());
+        if (!parsed) {
+            if (manual) {
+                showToast('data.json ফাইলের ফরম্যাট সঠিক নয়।', 'error');
+            }
+            return false;
+        }
+        classesData = parsed;
+        if (manual) {
+            localStorage.removeItem(STORAGE_KEY);
+            updateStorageStatus('GitHub Pages (data.json) থেকে লোডকৃত');
+            refreshAllViews();
+            showToast('GitHub থেকে সর্বশেষ ডেটা লোড হয়েছে!', 'success');
+        } else {
+            updateStorageStatus('GitHub Pages (data.json) থেকে লোডকৃত');
+        }
+        return true;
+    } catch (err) {
+        if (manual) {
+            showToast('GitHub ডেটা লোড করতে ব্যর্থ হয়েছে।', 'error');
+        }
+        return false;
+    }
+}
+
+// Extract unique teachers, dates, and times
 function getUniqueTeachers() {
     const set = new Set();
     classesData.forEach(c => {
-        set.add(c.primary);
-        set.add(c.secondary);
+        if (c.primary) set.add(c.primary);
+        if (c.secondary) set.add(c.secondary);
     });
-    return Array.from(set).sort();
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
 }
 
 function getUniqueDates() {
     const map = new Map();
     classesData.forEach(c => {
-        if (!map.has(c.date)) {
+        if (c.date && !map.has(c.date)) {
             map.set(c.date, `${c.day} — ${c.date}`);
         }
     });
     return Array.from(map.entries());
 }
 
-// Populate Dropdowns
-function initFilters() {
+function getUniqueTimes() {
+    const ordered = Object.values(SESSION_TIMES);
+    const set = new Set(ordered);
+    classesData.forEach(c => {
+        if (c.time) set.add(c.time);
+    });
+    return Array.from(set);
+}
+
+// Refresh KPIs, filters, datalist, and all visible tables/charts
+function refreshAllViews() {
+    initFilters(true);
+    applyFilters();
+    renderManageTable();
+    suggestNextIdIfNotEditing();
+
+    const activeTeacherTab = !document.getElementById('tabContent-teacher').classList.contains('hidden');
+    const activeAnalyticsTab = !document.getElementById('tabContent-analytics').classList.contains('hidden');
+    if (activeTeacherTab) renderTeacherDashboard();
+    if (activeAnalyticsTab) renderAnalytics();
+}
+
+// Populate Dropdowns, Datalist & KPIs
+function initFilters(preserveSelection = false) {
     const teachers = getUniqueTeachers();
-    document.getElementById('kpiTotalClasses').textContent = toBn(classesData.length);
-    document.getElementById('kpiTotalTeachers').textContent = toBn(teachers.length);
+    const dates = getUniqueDates();
+    const times = getUniqueTimes();
 
     const teacherFilter = document.getElementById('teacherFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const timeFilter = document.getElementById('timeFilter');
     const dashboardSelect = document.getElementById('dashboardTeacherSelect');
+    const teacherSuggestions = document.getElementById('teacherSuggestions');
+
+    const prevTeacher = preserveSelection ? teacherFilter.value : '';
+    const prevDate = preserveSelection ? dateFilter.value : '';
+    const prevTime = preserveSelection ? timeFilter.value : '';
+    const prevDashTeacher = preserveSelection ? dashboardSelect.value : '';
+
+    // Update KPI cards & header/print counts
+    document.getElementById('kpiTotalClasses').textContent = toBn(classesData.length);
+    document.getElementById('kpiTotalTeachers').textContent = toBn(teachers.length);
+    const totalDaysEl = document.getElementById('kpiTotalDays');
+    if (totalDaysEl) {
+        totalDaysEl.innerHTML = `${toBn(dates.length)} <span class="text-xs font-normal text-slate-500">(মোট দিবস)</span>`;
+    }
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    if (headerSubtitle) {
+        headerSubtitle.innerHTML = `<i class="fa-regular fa-calendar-days mr-1"></i> ৩০ ডিসেম্বর, ২০২৬ – ১৯ জানুয়ারি, ২০২৭ (মোট ${toBn(classesData.length)}টি সেশন)`;
+    }
+    const printHeaderMeta = document.getElementById('printHeaderMeta');
+    if (printHeaderMeta) {
+        printHeaderMeta.textContent = `৩০ ডিসেম্বর, ২০২৬ – ১৯ জানুয়ারি, ২০২৭ | মোট সেশন: ${toBn(classesData.length)}টি`;
+    }
+    const manageCountBadge = document.getElementById('manageCountBadge');
+    if (manageCountBadge) {
+        manageCountBadge.textContent = toBn(classesData.length);
+    }
+
+    // Rebuild teacher dropdowns & form autocomplete datalist
+    teacherFilter.innerHTML = '<option value="">সকল শিক্ষক</option>';
+    dashboardSelect.innerHTML = '';
+    if (teacherSuggestions) teacherSuggestions.innerHTML = '';
 
     teachers.forEach(t => {
         const opt1 = document.createElement('option');
@@ -500,15 +930,42 @@ function initFilters() {
         opt2.value = t;
         opt2.textContent = t;
         dashboardSelect.appendChild(opt2);
+
+        if (teacherSuggestions) {
+            const dlOpt = document.createElement('option');
+            dlOpt.value = t;
+            teacherSuggestions.appendChild(dlOpt);
+        }
     });
 
-    const dateFilter = document.getElementById('dateFilter');
-    getUniqueDates().forEach(([dateVal, label]) => {
+    if (prevTeacher && teachers.includes(prevTeacher)) teacherFilter.value = prevTeacher;
+    if (prevDashTeacher && teachers.includes(prevDashTeacher)) dashboardSelect.value = prevDashTeacher;
+
+    // Rebuild date dropdown
+    dateFilter.innerHTML = '<option value="">সকল তারিখ</option>';
+    dates.forEach(([dateVal, label]) => {
         const opt = document.createElement('option');
         opt.value = dateVal;
         opt.textContent = label;
         dateFilter.appendChild(opt);
     });
+    if (prevDate && dates.some(([d]) => d === prevDate)) dateFilter.value = prevDate;
+
+    // Rebuild time dropdown
+    const defaultLabels = {
+        '৯:৩০-১০:৪৫': '১ম: ৯:৩০-১০:৪৫',
+        '১১:১৫-১২:৩০': '২য়: ১১:১৫-১২:৩০',
+        '২:০০-৩:১৫': '৩য়: ২:০০-৩:১৫',
+        '৩:৪৫-৫:০০': '৪র্থ: ৩:৪৫-৫:০০'
+    };
+    timeFilter.innerHTML = '<option value="">সকল সময়</option>';
+    times.forEach(tm => {
+        const opt = document.createElement('option');
+        opt.value = tm;
+        opt.textContent = defaultLabels[tm] || tm;
+        timeFilter.appendChild(opt);
+    });
+    if (prevTime && times.includes(prevTime)) timeFilter.value = prevTime;
 }
 
 // Apply filters for Tab 1
@@ -540,7 +997,7 @@ function resetFilters() {
     applyFilters();
 }
 
-// Render Main Table
+// Render Main Table (Tab 1)
 function renderTable() {
     const tbody = document.getElementById('classesTableBody');
     const emptyState = document.getElementById('emptyState');
@@ -558,28 +1015,97 @@ function renderTable() {
         tr.innerHTML = `
             <td class="py-3.5 px-4 text-center font-bold text-teal-800">${toBn(c.id)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">
-                <span class="font-semibold text-slate-800">${c.day}</span>
-                <div class="text-xs text-slate-500">${c.date}</div>
+                <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
+                <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-cyan-50 text-cyan-800 border border-cyan-100">
-                    <i class="fa-regular fa-clock"></i> ${c.session}: ${c.time}
+                    <i class="fa-regular fa-clock"></i> ${escapeHtml(c.session)}: ${escapeHtml(c.time)}
                 </span>
             </td>
-            <td class="py-3.5 px-4 font-medium text-slate-800">${c.topic}</td>
+            <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(c.topic)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">
-                <button onclick="openTeacherDashboard('${c.primary}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 hover:bg-teal-200 transition cursor-pointer">
-                    <i class="fa-solid fa-user text-[10px]"></i> ${c.primary}
+                <button type="button" data-action="teacher" data-teacher="${escapeHtml(c.primary)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 hover:bg-teal-200 transition cursor-pointer">
+                    <i class="fa-solid fa-user text-[10px]"></i> ${escapeHtml(c.primary)}
                 </button>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
-                <button onclick="openTeacherDashboard('${c.secondary}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                    <i class="fa-solid fa-user-plus text-[10px]"></i> ${c.secondary}
+                <button type="button" data-action="teacher" data-teacher="${escapeHtml(c.secondary)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                    <i class="fa-solid fa-user-plus text-[10px]"></i> ${escapeHtml(c.secondary)}
                 </button>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-center no-print">
+                <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-action="edit" data-id="${c.id}" class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition cursor-pointer" title="সম্পাদনা করুন">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button type="button" data-action="delete" data-id="${c.id}" class="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition cursor-pointer" title="ভুল তথ্য মুছুন">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
             </td>
         `;
         tbody.appendChild(tr);
     });
+}
+
+// Render Manage Table (Tab 4)
+function renderManageTable() {
+    const tbody = document.getElementById('manageTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (classesData.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="py-10 text-center text-slate-500">
+                    কোনো ডেটা নেই। উপরের ফর্ম থেকে নতুন সেশন যোগ করুন।
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    classesData.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-teal-50/40 transition';
+        tr.innerHTML = `
+            <td class="py-3 px-4 text-center font-bold text-teal-800">${toBn(c.id)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+                <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
+                <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-700">${escapeHtml(c.session)}: ${escapeHtml(c.time)}</td>
+            <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(c.topic)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-semibold text-teal-800">${escapeHtml(c.primary)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-600">${escapeHtml(c.secondary)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-center">
+                <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-action="edit" data-id="${c.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-pen"></i> সম্পাদনা
+                    </button>
+                    <button type="button" data-action="delete" data-id="${c.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> মুছুন
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Delegated Click Handler for Table Actions
+function handleTableActionClick(e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === 'teacher') {
+        openTeacherDashboard(btn.dataset.teacher);
+    } else if (action === 'edit') {
+        startEditSession(Number(btn.dataset.id));
+    } else if (action === 'delete') {
+        requestDeleteSession(Number(btn.dataset.id));
+    }
 }
 
 // Open Teacher Dashboard directly from table badge
@@ -606,7 +1132,7 @@ function renderTeacherDashboard() {
         '৩:৪৫-৫:০০': 0
     };
     teacherClasses.forEach(c => {
-        if (slots[c.time] !== undefined) slots[c.time]++;
+        slots[c.time] = (slots[c.time] || 0) + 1;
     });
 
     // Update Profile Card
@@ -628,14 +1154,19 @@ function renderTeacherDashboard() {
         { time: '২:০০-৩:১৫', label: '৩য় অধিবেশন' },
         { time: '৩:৪৫-৫:০০', label: '৪র্থ অধিবেশন' }
     ];
+    Object.keys(slots).forEach(t => {
+        if (!slotLabels.some(s => s.time === t)) {
+            slotLabels.push({ time: t, label: 'অন্যান্য' });
+        }
+    });
     slotLabels.forEach(s => {
         slotContainer.innerHTML += `
             <div class="bg-white/10 rounded-lg p-3 border border-white/15 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-white">${s.label}</p>
-                    <p class="text-[11px] text-teal-100">${s.time}</p>
+                    <p class="text-xs font-semibold text-white">${escapeHtml(s.label)}</p>
+                    <p class="text-[11px] text-teal-100">${escapeHtml(s.time)}</p>
                 </div>
-                <span class="text-xl font-bold text-amber-300">${toBn(slots[s.time])}</span>
+                <span class="text-xl font-bold text-amber-300">${toBn(slots[s.time] || 0)}</span>
             </div>
         `;
     });
@@ -651,18 +1182,18 @@ function renderTeacherDashboard() {
         tr.innerHTML = `
             <td class="py-3 px-4 text-center font-bold text-teal-800">${toBn(c.id)}</td>
             <td class="py-3 px-4 whitespace-nowrap">
-                <span class="font-semibold text-slate-800">${c.day}</span>
-                <div class="text-xs text-slate-500">${c.date}</div>
+                <span class="font-semibold text-slate-800">${escapeHtml(c.day)}</span>
+                <div class="text-xs text-slate-500">${escapeHtml(c.date)}</div>
             </td>
-            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-700">${c.session}: ${c.time}</td>
-            <td class="py-3 px-4 font-medium text-slate-800">${c.topic}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-700">${escapeHtml(c.session)}: ${escapeHtml(c.time)}</td>
+            <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(c.topic)}</td>
             <td class="py-3 px-4 whitespace-nowrap">
                 ${isPrimary
                     ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">১ম শিক্ষক (Primary)</span>'
                     : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800">২য় শিক্ষক (Co-Teacher)</span>'
                 }
             </td>
-            <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-600">${partner}</td>
+            <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-600">${escapeHtml(partner)}</td>
         `;
         tbody.appendChild(tr);
     });
@@ -685,7 +1216,7 @@ function renderAnalytics() {
         tr.className = 'hover:bg-teal-50/40 cursor-pointer transition';
         tr.onclick = () => openTeacherDashboard(s.name);
         tr.innerHTML = `
-            <td class="py-2.5 px-4 font-semibold text-slate-800">${s.name}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(s.name)}</td>
             <td class="py-2.5 px-2 text-center text-teal-700 font-medium">${toBn(s.primary)}</td>
             <td class="py-2.5 px-2 text-center text-cyan-700 font-medium">${toBn(s.secondary)}</td>
             <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-slate-800 text-xs">${toBn(s.total)}</span></td>
@@ -751,6 +1282,370 @@ function renderAnalytics() {
     });
 }
 
+// ==========================================
+// DATA INPUT FORM, EDIT & DELETE FUNCTIONS
+// ==========================================
+
+function getNextId() {
+    if (classesData.length === 0) return 1;
+    return Math.max(...classesData.map(c => Number(c.id) || 0)) + 1;
+}
+
+function suggestNextIdIfNotEditing() {
+    const editingId = document.getElementById('editingId');
+    const inputId = document.getElementById('inputId');
+    if (editingId && inputId && !editingId.value) {
+        inputId.value = getNextId();
+    }
+}
+
+function autoFillSessionTime() {
+    const session = document.getElementById('inputSession').value;
+    if (SESSION_TIMES[session]) {
+        document.getElementById('inputTime').value = SESSION_TIMES[session];
+    }
+}
+
+function openNewEntryForm() {
+    resetSessionForm();
+    switchTab('manage');
+    document.getElementById('sessionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('inputDay').focus();
+}
+
+function startEditSession(id) {
+    const item = classesData.find(c => c.id === id);
+    if (!item) return;
+
+    document.getElementById('editingId').value = String(item.id);
+    document.getElementById('inputId').value = item.id;
+    document.getElementById('inputDay').value = item.day;
+    document.getElementById('inputDate').value = item.date;
+    document.getElementById('inputSession').value = SESSION_TIMES[item.session] ? item.session : '১ম';
+    document.getElementById('inputTime').value = item.time;
+    document.getElementById('inputTopic').value = item.topic;
+    document.getElementById('inputPrimary').value = item.primary;
+    document.getElementById('inputSecondary').value = item.secondary;
+
+    document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i><span>সেশন #${toBn(item.id)} সম্পাদনা করুন</span>`;
+    document.getElementById('formSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>আপডেট সেভ করুন</span>';
+    document.getElementById('editModeBadge').classList.remove('hidden');
+
+    switchTab('manage');
+    document.getElementById('sessionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetSessionForm() {
+    const form = document.getElementById('sessionForm');
+    if (form) form.reset();
+    document.getElementById('editingId').value = '';
+    document.getElementById('inputId').value = getNextId();
+    document.getElementById('inputSession').value = '১ম';
+    document.getElementById('inputTime').value = SESSION_TIMES['১ম'];
+
+    document.getElementById('formHeading').innerHTML = '<i class="fa-solid fa-circle-plus text-teal-600"></i><span>নতুন সেশন / তথ্য যোগ করুন</span>';
+    document.getElementById('formSubmitBtn').innerHTML = '<i class="fa-solid fa-check"></i><span>তথ্য যোগ করুন</span>';
+    document.getElementById('editModeBadge').classList.add('hidden');
+}
+
+function handleSessionSubmit(event) {
+    event.preventDefault();
+
+    const editingIdVal = document.getElementById('editingId').value;
+    const newId = Number(document.getElementById('inputId').value);
+    const day = document.getElementById('inputDay').value.trim();
+    const date = document.getElementById('inputDate').value.trim();
+    const session = document.getElementById('inputSession').value.trim();
+    const time = document.getElementById('inputTime').value.trim();
+    const topic = document.getElementById('inputTopic').value.trim();
+    const primary = document.getElementById('inputPrimary').value.trim();
+    const secondary = document.getElementById('inputSecondary').value.trim();
+
+    if (!newId || newId < 1 || !day || !date || !session || !time || !topic || !primary || !secondary) {
+        showToast('অনুগ্রহ করে সকল আবশ্যক ঘর সঠিকভাবে পূরণ করুন।', 'error');
+        return;
+    }
+
+    const entry = { id: newId, day, date, session, time, topic, primary, secondary };
+
+    if (editingIdVal) {
+        const origId = Number(editingIdVal);
+        const dup = classesData.find(c => c.id === newId && c.id !== origId);
+        if (dup) {
+            showToast(`নং ${toBn(newId)} ইতিমধ্যে ব্যবহৃত হয়েছে। অন্য একটি নম্বর দিন।`, 'error');
+            return;
+        }
+        const idx = classesData.findIndex(c => c.id === origId);
+        if (idx === -1) return;
+        classesData[idx] = entry;
+        classesData.sort((a, b) => a.id - b.id);
+        persistLocalData();
+        resetSessionForm();
+        refreshAllViews();
+        showToast(`সেশন #${toBn(newId)} সফলভাবে আপডেট করা হয়েছে!`, 'success');
+    } else {
+        if (classesData.some(c => c.id === newId)) {
+            showToast(`নং ${toBn(newId)} ইতিমধ্যে তালিকাভুক্ত আছে। অন্য একটি নম্বর দিন।`, 'error');
+            return;
+        }
+        classesData.push(entry);
+        classesData.sort((a, b) => a.id - b.id);
+        persistLocalData();
+        resetSessionForm();
+        refreshAllViews();
+        showToast(`নতুন সেশন #${toBn(newId)} সফলভাবে যোগ করা হয়েছে!`, 'success');
+    }
+}
+
+// Delete Confirmation Modal
+function requestDeleteSession(id) {
+    const item = classesData.find(c => c.id === id);
+    if (!item) return;
+
+    document.getElementById('deleteModalTitle').textContent = `সেশন #${toBn(item.id)} মুছে ফেলবেন?`;
+    document.getElementById('deleteModalMessage').textContent = `"${item.topic}" (${item.day}, ${item.date}) — এই তথ্যটি তালিকা থেকে মুছে ফেলা হবে।`;
+    pendingModalAction = () => deleteSessionConfirmed(id);
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function deleteSessionConfirmed(id) {
+    const idx = classesData.findIndex(c => c.id === id);
+    if (idx === -1) return;
+
+    lastDeletedBackup = { item: { ...classesData[idx] }, index: idx };
+    classesData.splice(idx, 1);
+
+    if (Number(document.getElementById('editingId').value) === id) {
+        resetSessionForm();
+    }
+
+    persistLocalData();
+    refreshAllViews();
+    showToast(`সেশন #${toBn(id)} মুছে ফেলা হয়েছে।`, 'delete', undoLastDelete);
+}
+
+function undoLastDelete() {
+    if (!lastDeletedBackup) return;
+    const { item } = lastDeletedBackup;
+    if (!classesData.some(c => c.id === item.id)) {
+        classesData.push(item);
+        classesData.sort((a, b) => a.id - b.id);
+        persistLocalData();
+        refreshAllViews();
+        showToast(`সেশন #${toBn(item.id)} পুনরায় ফিরিয়ে আনা হয়েছে!`, 'success');
+    }
+    lastDeletedBackup = null;
+}
+
+function confirmResetDefaultData() {
+    document.getElementById('deleteModalTitle').textContent = 'মূল ৬০টি ডেটায় ফিরে যাবেন?';
+    document.getElementById('deleteModalMessage').textContent = 'এতে এই ব্রাউজারে আপনার যোগ বা পরিবর্তন করা সব তথ্য মুছে গিয়ে মূল ৬০টি সেশন ফিরে আসবে।';
+    pendingModalAction = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        classesData = defaultClassesData.map(item => ({ ...item }));
+        resetSessionForm();
+        updateStorageStatus('মূল ডিফল্ট ডেটা');
+        refreshAllViews();
+        showToast('মূল ৬০টি সেশন সফলভাবে রিস্টোর করা হয়েছে!', 'success');
+    };
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+    pendingModalAction = null;
+}
+
+// Toast Notification Helper
+function showToast(message, type = 'success', undoCallback = null) {
+    const toast = document.getElementById('toastNotification');
+    const icon = document.getElementById('toastIcon');
+    const msg = document.getElementById('toastMessage');
+    const undoBtn = document.getElementById('toastUndoBtn');
+
+    msg.textContent = message;
+    if (type === 'error') {
+        icon.className = 'fa-solid fa-triangle-exclamation text-red-400 text-lg shrink-0';
+    } else if (type === 'delete') {
+        icon.className = 'fa-solid fa-trash-can text-amber-400 text-lg shrink-0';
+    } else {
+        icon.className = 'fa-solid fa-circle-check text-teal-400 text-lg shrink-0';
+    }
+
+    if (undoCallback) {
+        undoBtn.classList.remove('hidden');
+        undoBtn.onclick = () => {
+            undoCallback();
+            toast.classList.add('hidden');
+        };
+    } else {
+        undoBtn.classList.add('hidden');
+        undoBtn.onclick = null;
+    }
+
+    toast.classList.remove('hidden', 'toast-animate');
+    void toast.offsetWidth;
+    toast.classList.add('toast-animate');
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+    }, undoCallback ? 8000 : 4000);
+}
+
+// JSON Export & Import
+function exportToJSON() {
+    const jsonText = JSON.stringify(classesData, null, 2);
+    const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'data.json');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('data.json ডাউনলোড সম্পন্ন হয়েছে!', 'success');
+}
+
+function importFromJSON(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const parsed = normalizeClassesData(JSON.parse(String(reader.result)));
+            if (!parsed || parsed.length === 0) {
+                showToast('ফাইলে বৈধ কোনো সেশন ডেটা পাওয়া যায়নি।', 'error');
+                return;
+            }
+            classesData = parsed;
+            persistLocalData();
+            resetSessionForm();
+            refreshAllViews();
+            showToast(`মোট ${toBn(parsed.length)}টি সেশন সফলভাবে ইমপোর্ট হয়েছে!`, 'success');
+        } catch (err) {
+            showToast('JSON ফাইলটি পড়া যায়নি। সঠিক data.json দিন।', 'error');
+        } finally {
+            event.target.value = '';
+        }
+    };
+    reader.readAsText(file, 'utf-8');
+}
+
+// Optional Admin GitHub REST API Sync
+function toggleGithubSyncPanel() {
+    const panel = document.getElementById('githubSyncPanel');
+    panel.classList.toggle('hidden');
+    loadGitHubConfig();
+}
+
+function loadGitHubConfig() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
+        if (saved.owner) document.getElementById('ghOwner').value = saved.owner;
+        if (saved.repo) document.getElementById('ghRepo').value = saved.repo;
+        if (saved.branch) document.getElementById('ghBranch').value = saved.branch;
+        if (saved.path) document.getElementById('ghPath').value = saved.path;
+        if (saved.token) document.getElementById('ghToken').value = saved.token;
+    } catch (err) {
+        console.warn('Could not load GitHub config:', err);
+    }
+}
+
+function clearGitHubToken() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
+        delete saved.token;
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(saved));
+    } catch (err) { /* ignore */ }
+    document.getElementById('ghToken').value = '';
+    document.getElementById('ghSyncStatus').textContent = 'এই ব্রাউজার থেকে টোকেন মুছে ফেলা হয়েছে।';
+    showToast('GitHub টোকেন মুছে ফেলা হয়েছে।', 'success');
+}
+
+function utf8ToBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+}
+
+async function saveToGitHub() {
+    const owner = document.getElementById('ghOwner').value.trim();
+    const repo = document.getElementById('ghRepo').value.trim();
+    const branch = document.getElementById('ghBranch').value.trim() || 'main';
+    const path = document.getElementById('ghPath').value.trim().replace(/^\/+/, '') || 'data.json';
+    const token = document.getElementById('ghToken').value.trim();
+    const statusEl = document.getElementById('ghSyncStatus');
+    const btn = document.getElementById('ghSaveBtn');
+
+    if (!owner || !repo || !token) {
+        statusEl.textContent = 'অনুগ্রহ করে Username, Repository এবং Personal Access Token দিন।';
+        statusEl.className = 'text-xs mt-3 text-red-400';
+        return;
+    }
+
+    // Save config locally in this browser only
+    localStorage.setItem(GH_CONFIG_KEY, JSON.stringify({ owner, repo, branch, path, token }));
+
+    btn.disabled = true;
+    btn.classList.add('opacity-70');
+    statusEl.textContent = 'GitHub-এ আপলোড হচ্ছে...';
+    statusEl.className = 'text-xs mt-3 text-cyan-300';
+
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+    };
+
+    try {
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+        } else if (getRes.status !== 404) {
+            throw new Error(`GitHub যাচাই ব্যর্থ (HTTP ${getRes.status})`);
+        }
+
+        const payload = {
+            message: `Update training schedule data (${classesData.length} sessions)`,
+            content: utf8ToBase64(JSON.stringify(classesData, null, 2)),
+            branch
+        };
+        if (sha) payload.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            throw new Error(errData.message || `HTTP ${putRes.status}`);
+        }
+
+        statusEl.textContent = 'সফলভাবে GitHub-এ সেভ হয়েছে! ১-২ মিনিটের মধ্যে সবাই আপডেটেড ডেটা দেখতে পাবেন।';
+        statusEl.className = 'text-xs mt-3 text-emerald-300';
+        updateStorageStatus('GitHub-এ সফলভাবে সংরক্ষিত');
+        showToast('GitHub-এ সফলভাবে সেভ হয়েছে!', 'success');
+    } catch (err) {
+        statusEl.textContent = `ত্রুটি: ${err.message}`;
+        statusEl.className = 'text-xs mt-3 text-red-400';
+        showToast('GitHub-এ সেভ করা যায়নি। টোকেন ও রিপোজিটরি তথ্য যাচাই করুন।', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+    }
+}
+
 // Switch Tabs
 function switchTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -769,6 +1664,9 @@ function switchTab(tabName) {
         renderTeacherDashboard();
     } else if (tabName === 'analytics') {
         renderAnalytics();
+    } else if (tabName === 'manage') {
+        renderManageTable();
+        suggestNextIdIfNotEditing();
     }
 }
 
@@ -777,13 +1675,13 @@ function exportToCSV() {
     const headers = ['নং', 'দিবস', 'তারিখ', 'অধিবেশন', 'সময়', 'বিষয়/টপিক', '১ম শিক্ষক', '২য় শিক্ষক'];
     const rows = filteredData.map(c => [
         c.id,
-        c.day,
-        c.date,
-        c.session,
-        c.time,
+        `"${c.day.replace(/"/g, '""')}"`,
+        `"${c.date.replace(/"/g, '""')}"`,
+        `"${c.session.replace(/"/g, '""')}"`,
+        `"${c.time.replace(/"/g, '""')}"`,
         `"${c.topic.replace(/"/g, '""')}"`,
-        c.primary,
-        c.secondary
+        `"${c.primary.replace(/"/g, '""')}"`,
+        `"${c.secondary.replace(/"/g, '""')}"`
     ]);
 
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -799,10 +1697,43 @@ function exportToCSV() {
 }
 
 // Initialize App on Load
-window.addEventListener('DOMContentLoaded', () => {
-    initFilters();
+window.addEventListener('DOMContentLoaded', async () => {
+    const hasLocal = loadLocalData();
+    if (!hasLocal) {
+        await loadFromGitHubPages(false);
+    }
+
+    initFilters(false);
     applyFilters();
+    renderManageTable();
+    resetSessionForm();
+
+    // Wire table action delegation
+    document.getElementById('classesTableBody').addEventListener('click', handleTableActionClick);
+    document.getElementById('manageTableBody').addEventListener('click', handleTableActionClick);
+
+    // Wire delete confirmation modal buttons
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        if (typeof pendingModalAction === 'function') {
+            pendingModalAction();
+        }
+        closeDeleteModal();
+    });
+    document.getElementById('deleteModal').addEventListener('click', (e) => {
+        if (e.target.id === 'deleteModal') closeDeleteModal();
+    });
+
+    // Support direct URL hash navigation (e.g. #add opens input form directly!)
+    const hash = location.hash.toLowerCase();
+    if (hash === '#add' || hash === '#manage') {
+        switchTab('manage');
+    } else if (hash === '#teacher') {
+        switchTab('teacher');
+    } else if (hash === '#analytics') {
+        switchTab('analytics');
+    }
 });
+
     </script>
 </body>
 </html>
