@@ -493,8 +493,13 @@ body {
                             <input type="text" id="inputDay" required placeholder="যেমন: দিবস ২২" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
                         </div>
                         <div>
-                            <label for="inputDate" class="block text-xs font-semibold text-slate-600 mb-1.5">তারিখ ও বার <span class="text-red-500">*</span></label>
-                            <input type="text" id="inputDate" required placeholder="যেমন: ২০/০১/২৭ (বুধ)" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                            <label for="inputDatePicker" class="block text-xs font-semibold text-slate-600 mb-1.5">তারিখ ও বার (ক্যালেন্ডার) <span class="text-red-500">*</span></label>
+                            <input type="date" id="inputDatePicker" oninput="syncDateFromCalendar()" onchange="syncDateFromCalendar()" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 cursor-pointer">
+                            <input type="hidden" id="inputDate" value="">
+                            <p id="datePreviewText" class="text-[11px] font-semibold text-teal-700 mt-1 flex items-center gap-1">
+                                <i class="fa-regular fa-calendar-check"></i>
+                                <span>তারিখ নির্বাচন করুন</span>
+                            </p>
                         </div>
                     </div>
 
@@ -1277,6 +1282,68 @@ function renderAnalytics() {
 // DATA INPUT FORM, EDIT & DELETE FUNCTIONS
 // ==========================================
 
+// Bengali weekdays matching routine dataset format
+const BN_WEEKDAYS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+// Convert Bengali digits to English digits
+function toEn(str) {
+    const bnMap = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+    return String(str).replace(/[০-৯]/g, d => bnMap[d]);
+}
+
+// Get today's date in local YYYY-MM-DD format
+function getTodayIsoLocal() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+// Format ISO YYYY-MM-DD -> Bengali "DD/MM/YY (বার)"
+function formatBnDateWithDay(isoDate) {
+    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (Number.isNaN(dt.getTime())) return '';
+    const dd = toBn(String(d).padStart(2, '0'));
+    const mm = toBn(String(m).padStart(2, '0'));
+    const yy = toBn(String(y).slice(-2));
+    const dayName = BN_WEEKDAYS[dt.getDay()];
+    return `${dd}/${mm}/${yy} (${dayName})`;
+}
+
+// Parse Bengali "DD/MM/YY (বার)" -> ISO YYYY-MM-DD for calendar picker
+function parseBnDateToIso(bnDateStr) {
+    const normalized = toEn(bnDateStr || '');
+    const match = normalized.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (!match) return '';
+    const dd = match[1].padStart(2, '0');
+    const mm = match[2].padStart(2, '0');
+    const yyyy = match[3].length === 2 ? `20${match[3]}` : match[3];
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+// Sync calendar picker value -> hidden Bengali date field & live preview
+function syncDateFromCalendar() {
+    const picker = document.getElementById('inputDatePicker');
+    const hidden = document.getElementById('inputDate');
+    const preview = document.getElementById('datePreviewText');
+    if (!picker || !hidden || !preview) return;
+
+    const formatted = formatBnDateWithDay(picker.value);
+    hidden.value = formatted;
+    if (formatted) {
+        preview.innerHTML = `<i class="fa-regular fa-calendar-check"></i><span>${escapeHtml(formatted)}</span>`;
+        preview.classList.remove('text-slate-400');
+        preview.classList.add('text-teal-700');
+    } else {
+        preview.innerHTML = '<i class="fa-regular fa-calendar"></i><span>তারিখ নির্বাচন করুন</span>';
+        preview.classList.remove('text-teal-700');
+        preview.classList.add('text-slate-400');
+    }
+}
+
 function getNextId() {
     if (classesData.length === 0) return 1;
     return Math.max(...classesData.map(c => Number(c.id) || 0)) + 1;
@@ -1304,7 +1371,14 @@ function startEditSession(id) {
     document.getElementById('inputPrimary').value = item.primary;
     document.getElementById('inputSecondary').value = item.secondary;
     document.getElementById('inputDay').value = item.day;
-    document.getElementById('inputDate').value = item.date;
+    const iso = parseBnDateToIso(item.date);
+    document.getElementById('inputDatePicker').value = iso;
+    if (iso) {
+        syncDateFromCalendar();
+    } else {
+        document.getElementById('inputDate').value = item.date;
+        document.getElementById('datePreviewText').innerHTML = `<i class="fa-regular fa-calendar-check"></i><span>${escapeHtml(item.date)}</span>`;
+    }
     document.getElementById('inputSession').value = SESSION_TIMES[item.session] ? item.session : '১ম';
     document.getElementById('inputTime').value = item.time;
     document.getElementById('inputTopic').value = item.topic;
@@ -1321,6 +1395,8 @@ function resetSessionForm() {
     const form = document.getElementById('sessionForm');
     if (form) form.reset();
     document.getElementById('editingId').value = '';
+    document.getElementById('inputDatePicker').value = getTodayIsoLocal();
+    syncDateFromCalendar();
     document.getElementById('inputSession').value = '১ম';
     document.getElementById('inputTime').value = SESSION_TIMES['১ম'];
 
@@ -1336,6 +1412,9 @@ function handleSessionSubmit(event) {
     const primary = document.getElementById('inputPrimary').value.trim();
     const secondary = document.getElementById('inputSecondary').value.trim();
     const day = document.getElementById('inputDay').value.trim();
+    if (!document.getElementById('inputDate').value.trim() && document.getElementById('inputDatePicker').value) {
+        syncDateFromCalendar();
+    }
     const date = document.getElementById('inputDate').value.trim();
     const session = document.getElementById('inputSession').value.trim();
     const time = document.getElementById('inputTime').value.trim();
